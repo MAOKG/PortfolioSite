@@ -31,13 +31,24 @@ jobs:
         with:
           node-version-file: '.nvmrc'
           check-latest: true
-          cache: yarn
+
+      - name: Enable Yarn
+        id: yarn
+        run: |
+          corepack enable yarn
+          echo "cache-folder=$(yarn config get cacheFolder)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Yarn packages
+        uses: actions/cache@v5
+        with:
+          path: ${{ steps.yarn.outputs.cache-folder }}
+          key: ${{ runner.os }}-yarn4-${{ hashFiles('yarn.lock') }}
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
       - name: Install dependencies
-        run: yarn install --frozen-lockfile
+        run: yarn install --immutable
 
       - name: Build
         run: yarn build:prod

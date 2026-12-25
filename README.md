@@ -5,6 +5,16 @@ This is a my personal website. You can pay me a vist at  [https://www.maosen-che
 - Configured Nginx-based Ubuntu server to host the site
 - Responsive web design using media queries
 
+### Local development
+
+Use Node.js 24 from `.nvmrc`. With nvm, run `nvm install` and `nvm use`.
+Run `corepack enable yarn` once to use the Yarn version pinned in `package.json`.
+
+```sh
+yarn install --immutable
+yarn dev
+```
+
 ### Deployment
 
 The site deploys to GitHub Pages from `.github/workflows/pages.yml`. In the repository settings, set

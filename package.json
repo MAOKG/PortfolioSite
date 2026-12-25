@@ -1,6 +1,7 @@
 {
   "name": "portfolioSite",
   "version": "1.0.0",
+  "packageManager": "yarn@4.19.0",
   "main": "server.js",
   "author": "Maosen Chen",
   "scripts": {
@@ -9,7 +10,7 @@
     "build:prod": "webpack --mode production",
     "format": "prettier --write \"**/*.js\"",
     "lint": "eslint \"**/*.js\" --quiet",
-    "prepare": "husky"
+    "postinstall": "husky"
   },
   "license": "ISC",
   "devDependencies": {
@@ -49,13 +50,14 @@
     "minimatch": "^3.1.4",
     "minimist": "^1.2.8",
     "eslint/ajv": "6.14.0",
-    "eslint/@eslint/eslintrc/ajv": "6.14.0",
-    "**/anymatch/picomatch": "^2.3.2",
-    "**/readdirp/picomatch": "^2.3.2",
-    "**/eslint-config-airbnb-base/semver": "^6.3.1",
-    "**/renderkid/css-select": "^7.0.0",
-    "**/renderkid/**/domutils": "^4.1.0",
-    "**/sockjs/faye-websocket": "^0.12.0",
-    "**/sockjs/websocket-driver": "^0.8.3"
+    "@eslint/eslintrc/ajv": "6.14.0",
+    "anymatch/picomatch@npm:^2.0.4": "^2.3.2",
+    "readdirp/picomatch@npm:^2.2.1": "^2.3.2",
+    "eslint-config-airbnb-base/semver": "^6.3.1",
+    "renderkid/css-select": "^7.0.0",
+    "css-select/domutils": "^4.1.0",
+    "htmlparser2/domutils": "^4.1.0",
+    "sockjs/faye-websocket": "^0.12.0",
+    "sockjs/websocket-driver": "^0.8.3"
   }
 }

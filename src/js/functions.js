@@ -14,7 +14,21 @@ function updateTime() {
 }
 updateTime();
 setInterval(updateTime, 10000);
-theme.onclick = () => theme.setAttribute('aria-pressed', document.body.classList.toggle('dark'));
+
+const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+function syncThemeButton() {
+  theme.setAttribute('aria-pressed', systemTheme.matches);
+}
+syncThemeButton();
+systemTheme.addEventListener('change', syncThemeButton);
+
+theme.onclick = () => {
+  systemTheme.removeEventListener('change', syncThemeButton);
+  const dark = theme.getAttribute('aria-pressed') !== 'true';
+  document.body.classList.toggle('dark', dark);
+  document.body.classList.toggle('light', !dark);
+  theme.setAttribute('aria-pressed', dark);
+};
 
 // Keep whitespace in normal flow so wrapping and reset positions follow the viewport.
 document.querySelectorAll('#name, p, footer').forEach((parent) => {

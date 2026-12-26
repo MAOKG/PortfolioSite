@@ -5,14 +5,14 @@ const HtmlWebpackPlugin = require('html-webpack-plugin');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 
 const extractPlugin = new MiniCssExtractPlugin({
-  filename: 'main.css',
+  filename: 'main.[contenthash:12].css',
 });
 
 module.exports = {
   entry: './src/js/app.js',
   output: {
     path: path.resolve(__dirname, 'dist'),
-    filename: 'bundle.js',
+    filename: 'bundle.[contenthash:12].js',
     assetModuleFilename: 'assets/[name][ext]',
     clean: true,
   },

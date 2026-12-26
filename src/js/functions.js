@@ -154,6 +154,7 @@ function start() {
     game.frame = requestAnimationFrame(tick);
   };
   game.spin = spin;
+  window.gtag?.('event', 'screw_click');
 }
 
 function reset(instant = false) {
@@ -230,6 +231,8 @@ function restore(target) {
   const group = game.groups.find((members) => members.includes(target));
   restoreGroup(group, target);
   game.restored += 1;
+  // Count only the group the visitor placed, before the last groups snap back automatically.
+  window.gtag?.('event', 'piece_return');
   const remaining = game.groups.filter(([first]) => !first.locked);
   if (remaining.length > 2) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -321,7 +324,11 @@ function pointerDown(event) {
 }
 
 screw.onclick = start;
-fix.onclick = () => reset();
+fix.onclick = () => {
+  if (!game) return;
+  window.gtag?.('event', 'fix_it_click');
+  reset();
+};
 window.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') reset();
 });

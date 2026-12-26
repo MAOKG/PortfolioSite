@@ -13,10 +13,20 @@ body {
     sans-serif;
   -webkit-font-smoothing: antialiased;
 }
-body.dark {
+@mixin dark-theme {
   --paper: #191917;
   --ink: #f9f8f3;
   --accent: #ff9060;
+  --sun: inline;
+  --moon: none;
+}
+@media (prefers-color-scheme: dark) {
+  body:not(.light) {
+    @include dark-theme;
+  }
+}
+body.dark {
+  @include dark-theme;
 }
 #page {
   min-height: 100dvh;
@@ -87,9 +97,11 @@ svg {
   display: block;
   margin: auto;
 }
-body:not(.dark) svg g,
-.dark svg > path {
-  display: none;
+#theme svg g {
+  display: var(--sun, none);
+}
+#theme svg > path {
+  display: var(--moon, inline);
 }
 footer {
   position: absolute;

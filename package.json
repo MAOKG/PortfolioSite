@@ -40,7 +40,8 @@
   },
   "dependencies": {
     "autoprefixer": "^10.4.20",
-    "jquery": "^3.7.1"
+    "jquery": "^3.7.1",
+    "matter-js": "0.20.0"
   },
   "resolutions": {
     "braces": "^3.0.3",

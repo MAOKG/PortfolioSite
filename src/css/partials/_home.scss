@@ -217,3 +217,23 @@ aside {
     font-size: clamp(14px, 3.85vw, 18px);
   }
 }
+
+.placement {
+  position: fixed;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  opacity: 0.2;
+  pointer-events: none;
+
+  &.ready {
+    color: var(--accent);
+    opacity: 0.55;
+  }
+
+  svg g {
+    display: var(--sun, none);
+  }
+  svg > path {
+    display: var(--moon, inline);
+  }
+}

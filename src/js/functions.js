@@ -127,8 +127,20 @@ function start() {
   ]);
   const pieces = Array.from(page.querySelectorAll('.piece'), makePiece);
   const dot = pieces.find((piece) => piece.dot);
-  const now = performance.now();
-  game = { engine, pieces, last: now, elapsed: 0 };
+  // Measure visual lines before the first frame moves any words.
+  const groups = new Map();
+  let nameStart;
+  pieces.forEach((piece) => {
+    const { el, letter, y } = piece;
+    if (piece.dot) return;
+    if (letter && !el.previousSibling?.classList?.contains('piece')) nameStart = el;
+    let key = el === theme ? theme : el.parentNode;
+    if (letter) key = nameStart;
+    else if (el.closest('p')) key = Math.round(y);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(piece);
+  });
+  game = { engine, pieces, groups: [...groups.values()], restored: 0, last: performance.now(), elapsed: 0 };
   const spin = dot.el.animate([{ transform: 'none' }, { transform: 'rotate(-720deg) scale(1.5)' }], {
     duration: 480,
     easing: 'ease-in',
@@ -168,7 +180,7 @@ function reset(instant = false) {
   updateTime();
 }
 
-function finish() {
+function finish(delay) {
   cancelAnimationFrame(game.frame);
   game.finishing = true;
   const { el, body, x, y } = game.pieces.find((piece) => piece.dot);
@@ -191,34 +203,45 @@ function finish() {
       { ...frame(0.72, 0, 0, angle + 5, 1.3), easing: 'ease-out' },
       frame(1, 0, 0, end),
     ],
-    { duration: 1350, fill: 'forwards' },
+    { duration: 1350, delay, fill: 'both' },
   );
   game.spin.onfinish = () => reset(true);
 }
 
-function lock(piece, delay = 0) {
-  const { el, body, letter } = piece;
-  Composite.remove(game.engine.world, body);
-  Object.assign(piece, { locked: true });
-  el.style.removeProperty('transform');
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    el.animate([{ transform: transformFor(piece) }, { transform: 'none' }], {
-      duration: 250,
-      delay,
-      fill: 'backwards',
-      easing: 'cubic-bezier(.22,.85,.3,1.12)',
-    });
-  }
-  if (!letter) return;
-  // A whitespace text node separates the two names.
-  [el.previousSibling, el.nextSibling].forEach((node) => {
-    const neighbor = game.pieces.find((other) => other.el === node);
-    if (!neighbor?.released || neighbor.locked) return;
-    const radius = Math.max(85, el.offsetHeight * 1.6);
-    const nearHome = Vector.magnitude(Vector.sub(neighbor.body.position, neighbor)) < radius;
-    const nearPickup = delay === 0 && game.nearby.includes(neighbor);
-    if (nearHome || nearPickup) lock(neighbor, delay + 65);
+function restoreGroup(group, anchor, delay = 0) {
+  const center = group.indexOf(anchor);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  group.forEach((piece, index) => {
+    Composite.remove(game.engine.world, piece.body);
+    Object.assign(piece, { locked: true });
+    piece.el.style.removeProperty('transform');
+    if (!reduced) {
+      piece.el.animate([{ transform: transformFor(piece) }, { transform: 'none' }], {
+        duration: 320,
+        delay: delay + Math.abs(index - center) * 55,
+        fill: 'backwards',
+        easing: 'cubic-bezier(.22,.85,.3,1.12)',
+      });
+    }
   });
+}
+
+function restore(target) {
+  const group = game.groups.find((members) => members.includes(target));
+  restoreGroup(group, target);
+  game.restored += 1;
+  const remaining = game.groups.filter(([first]) => !first.locked);
+  if (remaining.length > 2) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    reset(true);
+    return;
+  }
+  let delay = 260;
+  remaining.forEach((members) => {
+    restoreGroup(members, members[0], delay);
+    delay += 120 + members.length * 55;
+  });
+  finish(delay + 150);
 }
 
 function updateTarget(point) {
@@ -230,10 +253,11 @@ function updateTarget(point) {
       ({ el, locked }) => !locked && el.parentNode === held.el.parentNode && el.textContent === held.el.textContent,
     )
     .sort((a, b) => distance(a) - distance(b))[0];
-  const radius = Math.max(46, Math.min(100, held.el.offsetWidth / 2 + 24));
+  const progress = game.restored / (game.groups.length - 2);
+  const radius = Math.max(72, Math.min(135, held.el.offsetWidth / 2 + 46)) * (1 + progress * 0.6);
   const gap = distance(target);
   game.target = gap <= radius ? target : null;
-  hint.hidden = gap > radius * 2.4;
+  hint.hidden = gap > radius * 2.8;
   hint.style.left = `${target.x}px`;
   hint.style.top = `${target.y}px`;
   hint.classList.toggle('ready', !!game.target);
@@ -254,11 +278,7 @@ function release(event) {
     [held.body, target.body] = [target.body, held.body];
     held.el.style.transform = transformFor(held);
   }
-  lock(target);
-  if (game.pieces.every((piece) => piece.locked || piece.dot)) {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) reset(true);
-    else finish();
-  }
+  restore(target);
 }
 
 function pointerDown(event) {
@@ -274,10 +294,6 @@ function pointerDown(event) {
     });
   if (hit) {
     document.body.setPointerCapture(event.pointerId);
-    // Remember which letters shared the pile before dragging disturbs it.
-    game.nearby = hit.letter
-      ? pieces.filter((piece) => piece.letter && distance(piece) < Math.max(95, hit.el.offsetHeight * 1.9))
-      : [];
     const hint = hit.el.cloneNode(true);
     hint.removeAttribute('id');
     hint.removeAttribute('style');

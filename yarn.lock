@@ -5480,6 +5480,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"matter-js@npm:0.20.0":
+  version: 0.20.0
+  resolution: "matter-js@npm:0.20.0"
+  checksum: 10c0/95d58f407205ad24c96422109c959999f474ef29af79b4c2ad7550bca97cdcdac99df31ebe35ab858d9863c8f6cd5205339fbbff70909b56a3e2a6a57200c51b
+  languageName: node
+  linkType: hard
+
 "media-typer@npm:0.3.0":
   version: 0.3.0
   resolution: "media-typer@npm:0.3.0"
@@ -6146,6 +6153,7 @@ __metadata:
     html-webpack-plugin: "npm:^5.6.0"
     husky: "npm:^9.1.7"
     jquery: "npm:^3.7.1"
+    matter-js: "npm:0.20.0"
     mini-css-extract-plugin: "npm:^2.9.0"
     postcss: "npm:^8.5.18"
     postcss-loader: "npm:^8.1.1"

@@ -4,8 +4,6 @@ const CopyWebpackPlugin = require('copy-webpack-plugin');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 
-const preview = /^refs\/pull\/(\d+)\/merge$/.exec(process.env.GITHUB_REF);
-
 const extractPlugin = new MiniCssExtractPlugin({
   filename: 'main.[contenthash:12].css',
 });
@@ -72,7 +70,6 @@ module.exports = {
           if (!output) throw new Error(`Missing hashed asset: ${source}`);
           return output.name;
         },
-        siteUrl: preview ? `https://maosen-chen.me/pr-preview/pr-${preview[1]}/` : 'https://www.maosen-chen.me/',
       }),
     }),
     new CopyWebpackPlugin({

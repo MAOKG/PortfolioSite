@@ -8,10 +8,6 @@ on:
       - opened
       - reopened
       - synchronize
-  pull_request_target:
-    branches:
-      - master
-    types:
       - closed
 
 permissions:
@@ -22,8 +18,9 @@ permissions:
   issues: write
 
 concurrency:
-  group: pr-preview-${{ github.event.number }}
-  cancel-in-progress: true
+  # Share the production queue so each deployment starts from the latest gh-pages tree.
+  group: pages
+  queue: max
 
 jobs:
   deploy-preview:
@@ -160,14 +157,8 @@ jobs:
           cd site
           git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
 
-          if git fetch origin gh-pages --depth=1; then
-            git checkout -B gh-pages FETCH_HEAD
-          else
-            echo "No gh-pages branch exists yet. Nothing to clean up."
-            touch .nojekyll
-            rm -rf .git
-            exit 0
-          fi
+          git fetch origin gh-pages --depth=1
+          git checkout -B gh-pages FETCH_HEAD
 
           rm -rf "${PREVIEW_DIR}"
           touch .nojekyll

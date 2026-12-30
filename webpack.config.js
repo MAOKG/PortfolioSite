@@ -59,6 +59,8 @@ module.exports = {
     extractPlugin,
     new HtmlWebpackPlugin({
       template: 'src/index.html',
+      // Bypass html-minifier-terser while its high-severity advisories remain unpatched.
+      minify: false,
       // Re-render in watch mode when only a copied asset changes.
       cache: false,
       templateParameters: (compilation) => ({
